@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/racine" android:layout_width="match_parent" android:layout_height="match_parent"
+  android:orientation="vertical" android:background="@drawable/widget_fond" android:padding="10dp" android:gravity="center_horizontal">
+  <ViewFlipper android:id="@+id/buste" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:autoStart="true" android:flipInterval="160" />
+  <TextView android:id="@+id/bulle" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/widget_bulle" android:padding="10dp"
+    android:textColor="#FFECE6DB" android:textSize="15sp" android:maxLines="4" android:ellipsize="end" android:text="Bonjour." />
+  <TextView android:id="@+id/cours" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center" android:textColor="#FFF3D59B" android:textSize="13sp" android:maxLines="2" />
+  <TextView android:id="@+id/heure" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFA3ADC2" android:textSize="10sp" android:maxLines="1" />
+</LinearLayout>

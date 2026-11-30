@@ -1,0 +1,168 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="simulacre.js"></script></head><body><title>Balthazar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Cinzel:wght@500;600&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+/* Salon de nuit. La scène (buste, cercle d'or, enseigne) à gauche et fixe ; le pupitre de lecture à droite.
+   Sur téléphone, la scène passe au-dessus et se tasse quand on converse. Un seul univers, sombre, tiré du portrait. */
+:root {
+  color-scheme: dark;
+  --nuit: #070a12; --salon: #0d1322; --pupitre: #141c2f; --filet: #26314a;
+  --ivoire: #ece6db; --cendre: #a3adc2; --or: #d9a441; --or-vif: #ffc873; --bleu: #6db9ff;
+  --attention: #f2b35e; --grave: #ff8a7a; --bon: #7fd3a2;
+  --titre: "Cinzel", "Trajan Pro", "Palatino Linotype", serif;
+  --texte: "Alegreya Sans", "Gill Sans", "Segoe UI", sans-serif;
+  --t1: 1.75rem; --t2: 1.3rem; --t3: 1.0625rem; --t4: .9rem;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--nuit); color: var(--ivoire); font: 400 17px/1.5 var(--texte); font-variant-numeric: lining-nums; }
+button, input, textarea, select { font: inherit; color: inherit; }
+a { color: var(--bleu); }
+:focus-visible { outline: 2px solid var(--or-vif); outline-offset: 3px; border-radius: 4px; }
+.cadre { max-width: 1180px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 40px; display: grid; gap: 20px; }
+
+/* scène */
+.scene { position: relative; isolation: isolate; height: min(52svh, 470px); min-height: 300px; overflow: hidden; transition: height .35s; background: radial-gradient(ellipse 62% 60% at 50% 46%, #16223f 0%, #0b1120 55%, transparent 100%); }
+.scene .cercle { position: absolute; z-index: 0; left: 50%; top: 47%; width: min(88%, 385px); aspect-ratio: 1; max-width: 100%; translate: -50% -50%; border-radius: 50%; border: 3px solid var(--or-vif); box-shadow: 0 0 18px 2px rgba(255, 176, 72, .62), 0 0 70px 6px rgba(255, 160, 50, .25), inset 0 0 22px rgba(255, 176, 72, .34); }
+.scene img { position: absolute; z-index: 1; left: 50%; top: 47%; translate: -50% -50%; height: 100%; width: auto; max-width: none; aspect-ratio: 1; object-fit: cover; border-radius: 50%; clip-path: circle(47% at 50% 50%); transition: opacity .6s; }
+.scene.vivante img { opacity: 0; pointer-events: none; }
+.scene.vivante .cercle { display: block; }
+.scene .cercle { display: none; }
+#toile { position: absolute; z-index: 2; inset: 0; cursor: grab; touch-action: pan-y; }
+#toile:active { cursor: grabbing; }
+#toile canvas { display: block; width: 100%; height: 100%; }
+.scene::after { content: ""; position: absolute; z-index: 3; inset: auto 0 0; height: 36%; background: linear-gradient(transparent, rgba(7, 10, 18, .88) 62%, var(--nuit)); pointer-events: none; }
+.enseigne { position: absolute; z-index: 4; inset: auto 0 8px; margin: 0; text-align: center; pointer-events: none; }
+.enseigne b { font: 600 clamp(1.6rem, 7vw, 2.3rem)/1 var(--titre); letter-spacing: .05em; text-transform: uppercase; background: linear-gradient(#fff0c8, #e9b64f 45%, #a8701f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.enseigne svg { display: block; margin: 5px auto 0; width: 190px; max-width: 60%; height: 14px; }
+#geste { position: absolute; z-index: 5; top: 10px; left: 0; right: 0; margin: 0; text-align: center; font-size: var(--t4); color: var(--or-vif); min-height: 1.5em; text-shadow: 0 0 8px var(--nuit); pointer-events: none; }
+.commandes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding-top: 10px; }
+.bouton { border: 1px solid var(--filet); background: var(--salon); border-radius: 999px; padding: 8px 16px; min-height: 42px; cursor: pointer; }
+.bouton:hover { border-color: var(--or); }
+.bouton.plein { background: var(--or); color: #1a1204; border-color: var(--or); font-weight: 700; }
+.bouton.mince { padding-inline: 13px; }
+.bouton:disabled { opacity: .5; cursor: default; }
+.sansBuste .scene { height: 78px; min-height: 0; }
+.sansBuste .scene #toile, .sansBuste .scene img, .sansBuste .scene .cercle { display: none; }
+.sansBuste .scene::after { display: none; }
+.enConversation:not(.sansBuste) .scene { height: min(34svh, 300px); min-height: 200px; }
+
+/* pupitre */
+.pupitre { min-width: 0; }
+nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 8; background: var(--nuit); display: flex; gap: 2px; border-bottom: 1px solid var(--filet); overflow-x: auto; scrollbar-width: none; }
+nav a { flex: 1 0 auto; text-align: center; padding: 11px 6px; font-size: clamp(.88rem, 3.7vw, 1rem); color: var(--cendre); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 500; }
+nav a[aria-current="page"] { color: var(--ivoire); border-color: var(--or); }
+nav .pastille { display: inline-block; min-width: 1.4em; padding: 0 .35em; margin-left: .35em; border-radius: 1em; background: var(--or); color: #1a1204; font-size: .78em; font-weight: 700; }
+.vue { padding-top: 18px; display: grid; gap: 18px; }
+h1, h2, h3 { font-family: var(--titre); font-weight: 500; line-height: 1.22; margin: 0; text-wrap: balance; letter-spacing: .01em; }
+h1 { font-size: var(--t1); } h2 { font-size: var(--t2); } h3 { font-size: var(--t3); font-family: var(--texte); font-weight: 700; letter-spacing: 0; }
+p { margin: 0; max-width: 66ch; }
+.sourdine { color: var(--cendre); font-size: var(--t4); }
+.fait { font-size: 1.13rem; }
+.liste { list-style: none; margin: 0; padding: 0; display: grid; }
+.liste > li { border-top: 1px solid var(--filet); }
+.liste > li:last-child { border-bottom: 1px solid var(--filet); }
+.ligne { display: grid; gap: 4px; width: 100%; text-align: left; background: none; border: 0; padding: 14px 4px; cursor: pointer; }
+.ligne:hover { background: var(--salon); }
+.ligne strong { font-weight: 700; font-size: 1.08rem; line-height: 1.3; }
+.ligne.lue strong { font-weight: 400; color: var(--cendre); }
+.puces { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: var(--t4); color: var(--cendre); }
+.puce { border: 1px solid var(--filet); border-radius: 4px; padding: 0 7px; color: var(--ivoire); }
+.puce.exemple { border-color: var(--attention); color: var(--attention); }
+.puce.neuf { border-color: var(--bleu); color: var(--bleu); }
+.bloc { display: grid; gap: 6px; }
+.lectures { display: grid; gap: 0; margin: 0; }
+.lectures > div { display: grid; grid-template-columns: 7.2em 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid var(--filet); }
+.lectures dt { color: var(--or-vif); font-weight: 700; } .lectures dd { margin: 0; min-width: 0; }
+.correction { background: var(--pupitre); border: 1px solid var(--attention); border-radius: 6px; padding: 12px 14px; display: grid; gap: 6px; }
+.correction del { color: var(--cendre); } .correction ins { text-decoration: none; color: var(--or-vif); font-weight: 700; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+a.bouton { text-decoration: none; color: var(--ivoire); display: inline-flex; align-items: center; } a.bouton.plein { color: #1a1204; }
+ol.bloc { padding-left: 1.4em; margin: 0; gap: 14px; } .vue ul:not(.liste) { margin: 0; padding-left: 1.2em; }
+.defile { overflow-x: auto; }
+table { border-collapse: collapse; min-width: 100%; font-variant-numeric: lining-nums tabular-nums; }
+th, td { text-align: left; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--filet); vertical-align: top; }
+th { color: var(--cendre); font-weight: 500; font-size: var(--t4); } td.n, th.n { text-align: right; }
+figure { margin: 0; display: grid; gap: 8px; }
+figure svg { width: 100%; height: auto; display: block; background: var(--salon); border-radius: 6px; }
+figcaption { color: var(--cendre); font-size: var(--t4); max-width: 66ch; }
+.bulle { position: fixed; z-index: 30; background: #000c; border: 1px solid var(--or); border-radius: 6px; padding: 6px 10px; font-size: var(--t4); pointer-events: none; max-width: 260px; }
+
+/* conversation */
+#v-conversation, .saisie { grid-template-columns: minmax(0, 1fr); }
+.saisie form > * { min-width: 0; }
+.saisie textarea { flex: 1 1 0; }
+@media (max-width: 480px) { #bMicro, #bEnvoyer { padding-inline: 14px; } }
+#bMicro[aria-pressed="true"] { background: var(--or); color: #1b1204; border-color: var(--or); box-shadow: 0 0 0 calc(2px + var(--niveau, 0) * 1px) #e8b15a55; }
+#fil { display: grid; gap: 14px; align-content: start; }
+.tour { max-width: 92%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tour.vous { justify-self: end; background: var(--pupitre); border-radius: 14px 14px 3px 14px; padding: 9px 14px; }
+.tour.lui { border-left: 0; padding: 0 2px; }
+.tour .qui { display: block; font: 500 .78rem var(--titre); color: var(--or); letter-spacing: .06em; text-transform: uppercase; }
+.saisie { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--nuit) 22%); padding: 16px 0 10px; display: grid; gap: 8px; }
+.saisie form { display: flex; gap: 8px; align-items: flex-end; }
+.saisie textarea { flex: 1; min-width: 0; resize: none; background: var(--salon); border: 1px solid var(--filet); border-radius: 14px; padding: 10px 14px; min-height: 46px; max-height: 160px; }
+.amorces { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.amorces .bouton { white-space: nowrap; font-size: var(--t4); min-height: 38px; padding-block: 5px; }
+
+/* réglages */
+.champ { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--filet); }
+.champ .tete { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.champ input[type=text], .champ input[type=time], .champ select { background: var(--salon); border: 1px solid var(--filet); border-radius: 8px; padding: 8px 10px; width: 100%; min-height: 42px; }
+.bascule { width: 46px; height: 26px; border-radius: 26px; border: 1px solid var(--filet); background: var(--salon); position: relative; cursor: pointer; flex: none; padding: 0; }
+.bascule::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--cendre); transition: translate .18s; }
+.bascule[aria-checked="true"] { background: #4d3a14; border-color: var(--or); } .bascule[aria-checked="true"]::after { translate: 20px 0; background: var(--or-vif); }
+.note { border: 1px solid var(--filet); border-radius: 8px; background: var(--salon); padding: 12px 14px; display: grid; gap: 6px; }
+#annonce { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); pointer-events: none; }
+#annonce span { background: var(--pupitre); border: 1px solid var(--or); border-radius: 8px; padding: 9px 16px; max-width: 520px; }
+
+@media (min-width: 900px) {
+  .cadre { grid-template-columns: 430px minmax(0, 1fr); gap: 36px; padding-block: 18px 40px; }
+  .gauche { position: sticky; top: 18px; align-self: start; }
+  .scene, .enConversation:not(.sansBuste) .scene { height: min(76vh, 600px); }
+  .scene .cercle { width: 400px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="cadre" id="cadre">
+  <div class="gauche">
+    <section class="scene" id="scene" aria-label="Scène de Balthazar">
+      <div class="cercle" aria-hidden="true"></div>
+      <img src="portrait.webp" width="700" height="700" alt="Portrait de Balthazar : casque facetté ivoire et noir, visière noire, yeux bleu électrique, disque latéral bordé d'or, smoking noir à revers soulignés d'or, main gantée de blanc sur le cœur.">
+      <div id="toile" tabindex="0" role="button" aria-label="Buste de Balthazar. Touchez ou pressez Entrée pour converser. Faites glisser ou utilisez les flèches pour le faire pivoter."></div>
+      <p id="geste" role="status" aria-live="polite"></p>
+      <p class="enseigne" aria-hidden="true"><b>Balthazar</b><svg viewBox="0 0 190 14"><g fill="none" stroke="#e9b64f"><path d="M2 7h70M118 7h70" stroke-width="1"/></g><path fill="#e9b64f" d="M84 1.5 95 5l11-3.5v11L95 9l-11 3.5z"/><rect x="92" y="4.4" width="6" height="5.2" rx="1" fill="#b9822b"/></svg></p>
+    </section>
+    <div class="commandes">
+      <button class="bouton mince" id="bGauche" type="button" aria-label="Pivoter vers la gauche">◀</button>
+      <button class="bouton plein" id="bParler" type="button">Converser</button>
+      <button class="bouton mince" id="bDroite" type="button" aria-label="Pivoter vers la droite">▶</button>
+      <button class="bouton" id="bMasquer" type="button" aria-pressed="false">Masquer le buste</button>
+    </div>
+  </div>
+  <main class="pupitre">
+    <nav aria-label="Rubriques">
+      <a href="#alertes" data-vue="alertes">Alertes<span class="pastille" id="nonLues" hidden></span></a>
+      <a href="#compte-rendu" data-vue="compte-rendu">Compte rendu</a>
+      <a href="#conversation" data-vue="conversation">Conversation</a>
+      <a href="#preferences" data-vue="preferences">Préférences</a>
+    </nav>
+    <section class="vue" id="v-alertes" aria-label="Alertes"></section>
+    <section class="vue" id="v-fiche" aria-label="Fiche" hidden></section>
+    <section class="vue" id="v-compte-rendu" aria-label="Compte rendu" hidden></section>
+    <section class="vue" id="v-conversation" aria-label="Conversation" hidden>
+      <div id="fil" aria-live="polite"></div>
+      <div class="saisie">
+        <div class="amorces" id="amorces"></div>
+        <p class="sourdine" id="voixEtat" role="status" aria-live="polite" hidden></p>
+        <form id="formulaire"><textarea id="question" rows="1" placeholder="Écrire à Balthazar" aria-label="Votre message"></textarea><button class="bouton" id="bMicro" type="button" aria-pressed="false" aria-label="Parler à Balthazar" hidden>Parler</button><button class="bouton plein" id="bEnvoyer" type="submit">Envoyer</button></form>
+      </div>
+    </section>
+    <section class="vue" id="v-preferences" aria-label="Préférences" hidden></section>
+  </main>
+</div>
+<div id="annonce" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body></html>

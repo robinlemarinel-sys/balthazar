@@ -1,0 +1,1 @@
+[{"id":"partage","nom":"Copier-coller, sans clé","type":"partage","droits":{}},{"id":"local","nom":"IA locale d’essai","type":"openai","url":"http://10.0.2.2:8099/v1","modele":"essai","droits":{"fiche":true,"historique":true}}]

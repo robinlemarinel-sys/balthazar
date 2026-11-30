@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="nuit">#07080D</color>
+  <color name="or">#E8B15A</color>
+  <style name="Fond" parent="android:Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/nuit</item>
+    <item name="android:colorBackground">@color/nuit</item>
+    <item name="android:statusBarColor">@color/nuit</item>
+    <item name="android:navigationBarColor">@color/nuit</item>
+    <item name="android:colorAccent">@color/or</item>
+  </style>
+  <string name="widget_moyen">Balthazar présente les nouveautés et vos cours</string>
+  <string name="widget_grand">Balthazar en grand, avec les nouveautés et vos cours</string>
+  <string name="tuile">Parler à Balthazar</string>
+</resources>

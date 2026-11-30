@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Balthazar</title>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+<style>
+:root { --nuit:#07080d; --salon:#0d1120; --filet:#262d42; --ivoire:#ece6db; --cendre:#a3adc2; --or:#e8b15a; --bleu:#6db9ff; --vert:#6fd6a0; --rouge:#ff8678; color-scheme: dark; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--nuit); color: var(--ivoire); font: 16px/1.45 system-ui, Roboto, sans-serif; }
+body { display: flex; flex-direction: column; overflow: hidden; }
+button { user-select: none; -webkit-user-select: none; touch-action: manipulation; font: inherit; color: inherit; background: none; border: 1px solid var(--filet); border-radius: 999px; padding: 11px 18px; min-height: 46px; }
+button:active { background: #ffffff14; }
+button:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+#scene { position: relative; flex: 0 0 50vh; overflow: hidden; background: radial-gradient(60% 55% at 50% 42%, #1a2542 0%, #0c1020 55%, var(--nuit) 100%); }
+#scene::before { content: ""; position: absolute; left: 50%; top: 46%; width: min(86vw, 46vh); aspect-ratio: 1; transform: translate(-50%,-50%); border: 2px solid #f1c173; border-radius: 50%; box-shadow: 0 0 22px #ffb35088, inset 0 0 26px #ffb35033; opacity: .85; }
+#portrait, #toile { position: absolute; inset: 0; width: 100%; height: 100%; }
+#portrait { object-fit: contain; transition: opacity .5s; } #scene.vivante #portrait { opacity: 0; }
+#toile canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.enseigne { position: absolute; left: 0; right: 0; bottom: 10px; margin: 0; text-align: center; font: 500 1.35rem/1 Georgia, "Noto Serif", serif; letter-spacing: .3em; text-indent: .3em; color: #f3d59b; text-shadow: 0 2px 10px #000; pointer-events: none; opacity: 0; transition: opacity .5s; } #scene.vivante .enseigne { opacity: 1; }
+#geste { position: absolute; left: 16px; right: 16px; top: 14px; margin: 0; text-align: center; color: var(--cendre); font-size: .9rem; min-height: 1.3em; pointer-events: none; }
+#bReglages { position: absolute; right: 8px; top: 6px; border: 0; min-width: 46px; padding: 8px; font-size: 1.25rem; color: var(--cendre); z-index: 3; }
+#bas { flex: 1; overflow-y: auto; padding: 12px 16px calc(20px + env(safe-area-inset-bottom)); }
+#cours { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.actif { background: var(--salon); border: 1px solid var(--filet); border-radius: 14px; padding: 9px 10px; min-width: 0; }
+.actif b { display: block; font-size: .78rem; color: var(--cendre); font-weight: 600; letter-spacing: .04em; }
+.actif .p { font-size: 1.02rem; font-variant-numeric: tabular-nums; white-space: nowrap; } .actif .v { font-size: .88rem; font-variant-numeric: tabular-nums; }
+.h { color: var(--vert); } .b { color: var(--rouge); }
+.note { color: var(--cendre); font-size: .82rem; margin: 6px 2px 0; }
+#commandes { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 16px 0 6px; }
+#bParler { width: 84px; height: 84px; padding: 0; border: 0; background: radial-gradient(circle at 35% 30%, #ffd99a, #d4933a 60%, #9a6418); color: #1b1204; box-shadow: 0 0 0 6px #e8b15a22, 0 8px 26px #000a; display: grid; place-items: center; }
+#bParler svg { width: 36px; height: 36px; }
+h2 { font: 600 1rem Georgia, "Noto Serif", serif; color: #f3d59b; margin: 20px 0 8px; }
+.carte { background: var(--salon); border: 1px solid var(--filet); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+.carte.neuve { border-color: var(--or); }
+.carte .quand { color: var(--cendre); font-size: .82rem; } .carte p { margin: 4px 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; } .actions button { padding: 7px 14px; min-height: 40px; font-size: .92rem; }
+.etape { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--filet); } .etape:first-of-type { border-top: 0; }
+.etape span { font-size: .92rem; } .etape small { display: block; color: var(--cendre); } .etape button { flex: 0 0 auto; padding: 7px 14px; min-height: 40px; }
+.fait { color: var(--vert); white-space: nowrap; }
+#fil { display: grid; gap: 10px; margin: 14px 0 0; }
+.tour { max-width: 92%; white-space: pre-wrap; overflow-wrap: anywhere; } .tour.vous { justify-self: end; background: #1a2135; border-radius: 14px 14px 3px 14px; padding: 8px 13px; } .tour.lui { border-left: 2px solid var(--or); padding-left: 11px; } .tour.provisoire { opacity: .65; }
+#saisie { display: flex; gap: 8px; margin-top: 12px; } #saisie textarea { flex: 1 1 0; min-width: 0; resize: none; font: inherit; color: inherit; background: var(--salon); border: 1px solid var(--filet); border-radius: 16px; padding: 11px 14px; min-height: 48px; max-height: 130px; }
+#bParler.ecoute { box-shadow: 0 0 0 calc(8px + var(--niveau, 0) * 1.6px) #e8b15a44, 0 8px 26px #000a; } #bParler.parle { background: radial-gradient(circle at 35% 30%, #bfe0ff, #4b8fd6 60%, #1f4f86); }
+#panneau { position: fixed; inset: 0; z-index: 9; background: var(--nuit); display: flex; flex-direction: column; } #panneau header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--filet); } #panneau header h2 { margin: 0; flex: 1; } #panneau .contenu { flex: 1; overflow-y: auto; padding: 12px 16px 40px; }
+.champ { display: grid; gap: 4px; margin: 10px 0 0; font-size: .9rem; color: var(--cendre); } input:not([type=radio]):not([type=checkbox]), select, #panneau textarea { font: inherit; color: var(--ivoire); background: #0a0d18; border: 1px solid var(--filet); border-radius: 10px; padding: 10px 12px; width: 100%; min-height: 44px; margin-top: 4px; } input[type=radio], input[type=checkbox] { accent-color: var(--or); width: 19px; height: 19px; flex: none; }
+.ligne { border-top: 1px solid var(--filet); padding: 10px 0; } .ligne:first-of-type { border-top: 0; } .choix { display: flex; gap: 10px; align-items: flex-start; } .choix small { display: block; color: var(--cendre); } .droits { display: grid; gap: 8px; margin: 8px 0 0 29px; font-size: .88rem; color: var(--cendre); } .droits label { display: flex; gap: 8px; align-items: center; } .dit { color: var(--or); font-size: .95rem; }
+#pf { display: flex; justify-content: space-between; align-items: center; gap: 10px; } #pf b { font-variant-numeric: tabular-nums; }
+button.actif { display: block; width: 100%; text-align: left; border-radius: 14px; padding: 9px 10px; min-height: 0; }
+#bMarches { position: absolute; left: 8px; top: 6px; border: 0; min-width: 46px; padding: 8px; font-size: 1.2rem; color: var(--cendre); z-index: 3; }
+#marches { position: fixed; inset: 0; z-index: 8; background: var(--nuit); display: flex; flex-direction: column; } #marches header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--filet); } #marches header h2 { margin: 0; flex: 1; } #marches .contenu { flex: 1; overflow-y: auto; padding: 10px 16px 40px; }
+.puces { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: none; } .puces button { flex: none; padding: 6px 12px; min-height: 38px; font-size: .9rem; white-space: nowrap; }
+button.choisi, .puce.choisi { border-color: var(--or); color: #f3d59b; background: #e8b15a1f; } .pastille { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+#mInfo b { display: block; color: var(--ivoire); font-size: 1rem; } #mInfo .gros { font-size: 1.35rem; font-variant-numeric: tabular-nums; color: var(--ivoire); } #mInfo small { display: block; }
+.graphe { position: relative; height: 44vh; min-height: 220px; margin: 6px 0; } .graphe canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+#marches.plein .graphe { height: calc(100vh - 150px); } #marches.plein #mDetail, #marches.plein #mAjout, #marches.plein #mPf, #marches.plein #mSurv, #marches.plein #mLegende { display: none; }
+#marches .carte { margin-top: 12px; } .ligneChamp { display: flex; gap: 8px; align-items: center; margin-top: 6px; } .ligneChamp input { flex: 1 1 0; min-width: 0; margin-top: 0 !important; } .ligneChamp button { flex: none; padding: 7px 12px; min-height: 42px; }
+#mOptions button { padding: 6px 12px; min-height: 38px; font-size: .88rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style></head><body>
+<section id="scene" aria-label="Balthazar"><img id="portrait" src="portrait.webp" alt="Portrait de Balthazar"><div id="toile" tabindex="0" role="button" aria-label="Buste de Balthazar. Touchez pour lui parler, glissez pour le faire pivoter."></div><p id="geste" role="status" aria-live="polite"></p><button id="bMarches" aria-label="Marchés et graphiques">📈</button><button id="bReglages" aria-label="Réglages">⚙</button><p class="enseigne" aria-hidden="true">BALTHAZAR</p></section>
+<main id="bas">
+  <section id="cours" aria-label="Cours en direct"></section><p class="note" id="noteCours">Lecture des cours…</p>
+  <div id="pf" class="note" hidden><span id="pfTexte"></span><button id="bPf" type="button" style="padding:4px 12px;min-height:36px">Afficher</button></div>
+  <div id="commandes"><button id="bEcrire">Écrire</button><button id="bParler" aria-label="Parler à Balthazar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.6a1 1 0 0 1 2 .1 8 8 0 0 1-7 7.9V22h-2v-2.6a8 8 0 0 1-7-7.9 1 1 0 0 1 2-.1 6 6 0 0 0 12 0z"/></svg></button><button id="bPoint">Faire le point</button></div>
+  <p class="note" id="noteClaude" style="text-align:center"></p>
+  <section id="fil" aria-live="polite" hidden></section>
+  <form id="saisie" hidden><textarea id="question" rows="1" placeholder="Écrire à Balthazar" aria-label="Votre message"></textarea><button type="submit">Envoyer</button></form>
+  <div class="actions" id="actionsClaude" style="justify-content:center;margin-top:8px" hidden><button id="bClaude" type="button">Se connecter à Claude</button></div>
+  <div class="actions" id="actionsPartage" style="justify-content:center;margin-top:8px" hidden><button id="bEnvoiIa" type="button">Envoyer à mon IA</button><button id="bCopieIa" type="button">Copier la question</button><button id="bColleIa" type="button">Coller sa réponse</button></div>
+  <div class="actions" id="actionsRecu" style="justify-content:center;margin-top:8px" hidden></div>
+  <section id="aRegler" class="carte" hidden></section>
+  <h2>Dernières alertes</h2><section id="liste" aria-live="polite"></section>
+</main>
+<section id="marches" hidden aria-label="Marchés"><header><button id="mFermer" type="button" aria-label="Fermer">‹</button><h2>Marchés</h2></header><div class="contenu"></div></section>
+<section id="panneau" hidden aria-label="Connexions et réglages"><header><button id="bFermer" type="button" aria-label="Fermer">‹</button><h2>Connexions</h2></header><div class="contenu"></div></section>
+<script type="module" src="app.js"></script>
+</body></html>

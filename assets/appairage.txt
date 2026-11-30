@@ -1,0 +1,28 @@
+APPAIRAGE AVEC BALTHAZAR
+
+Balthazar est une application installée sur mon téléphone : un majordome qui me parle, suit trois actifs (NVIDIA, Anthropic, S&P 500) et répond à mes questions. Il peut faire répondre l'IA de mon choix. Je souhaite que vous lui transmettiez ce que vous savez d'utile sur moi, pour qu'il s'adresse à moi avec le bon contexte.
+
+Rédigez une FICHE D'APPAIRAGE, en français, à partir de votre mémoire et de nos conversations auxquelles vous avez réellement accès.
+
+Règles :
+1. N'inventez rien. Si vous n'avez pas accès à nos anciennes conversations, dites-le dans la rubrique « Limites ».
+2. N'écrivez aucun mot de passe, code, clé, numéro de carte, de compte, de sécurité sociale ou de pièce d'identité, ni adresse postale, ni donnée de santé.
+3. N'écrivez rien sur une autre personne, sinon par son rôle (« un ami », « une collègue »).
+4. Fiche anonyme : ni mon nom, ni mon adresse électronique, ni mon numéro.
+5. 600 mots au plus. Distinguez ce que j'ai dit de ce que vous déduisez.
+
+Répondez uniquement par ce bloc, sans rien avant ni après :
+
+=== FICHE BALTHAZAR 1 ===
+Préférences de langage et de ton :
+Centres d'intérêt :
+Projets en cours et où ils en sont :
+Décisions déjà prises, à ne pas rediscuter :
+Outils et appareils utilisés :
+Ce que je ne veux pas :
+Sujets récents, avec leur date si vous la connaissez :
+Déductions incertaines :
+Limites :
+=== FIN DE FICHE ===
+
+Je relirai cette fiche, je la corrigerai, puis je la collerai moi-même dans Balthazar. Elle restera sur mon téléphone.
